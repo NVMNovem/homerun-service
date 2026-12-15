@@ -9,6 +9,7 @@ public actor AppRegistrationStore {
     private let file: JSONFile<AppRegistration>
     private var cached: AppRegistration?
     private var loaded = false
+    private var fromEnvironment = false
 
     public init(directory: URL) {
         self.file = JSONFile(url: directory.appendingPathComponent("app.json"))
@@ -35,5 +36,17 @@ public actor AppRegistrationStore {
     public func useWithoutSaving(_ registration: AppRegistration) {
         cached = registration
         loaded = true
+        fromEnvironment = true
+    }
+
+    /// Follows a rename on GitHub: the slug is only what install links are built from, so the App
+    /// keeps working, but links would point at the old name. Returns whether it changed.
+    @discardableResult
+    public func updateSlug(_ slug: String) throws -> Bool {
+        guard var registration = try current(), registration.slug != slug, !slug.isEmpty else { return false }
+        registration.slug = slug
+        if !fromEnvironment { try file.write(registration) }
+        cached = registration
+        return true
     }
 }

@@ -27,8 +27,18 @@ struct SetupController: RouteCollection {
         let registration = try await context.registrations.current()
         let body = registration == nil
             ? "<p>This service has no GitHub App yet. Open <code>/setup?code=…</code> with the setup code from the service's log.</p>"
-            : "<p>Serving as GitHub App <b>\(Self.escape(registration!.slug))</b>. On a Mac: <code>homerun setup --service \(Self.escape(context.configuration.publicURL.absoluteString))</code></p>"
+            : """
+              <p>Serving as GitHub App <b>\(Self.escape(registration!.slug))</b>.</p>
+              <p><a href="\(Self.escape(registration!.installURL(gitHubURL: context.configuration.gitHubURL).absoluteString))">Install the App</a> \
+              on the organisation or repositories your Macs serve, then on each Mac: <code>\(Self.escape(signInCommand))</code></p>
+              """
         return Self.page("Homerun service", body)
+    }
+
+    /// Novem's shared instance is the Mac's default; any other needs its address.
+    var signInCommand: String {
+        let url = context.configuration.publicURL.absoluteString.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+        return url == "https://homerun.novem.international" ? "homerun sign-in" : "homerun sign-in --service \(url)"
     }
 
     func status(request: Request) async throws -> ServiceAPI.Status {
@@ -97,7 +107,7 @@ struct SetupController: RouteCollection {
     func installed(request: Request) async throws -> Response {
         Self.page("Installed", """
         <p>The App is installed. On each Mac, run:</p>
-        <pre>homerun setup --service \(Self.escape(context.configuration.publicURL.absoluteString))</pre>
+        <pre>\(Self.escape(signInCommand))</pre>
         """)
     }
 

@@ -30,7 +30,17 @@ public enum HomerunService {
             await app.gitHubAccess.useCredentials(
                 GitHubAppCredentials(appID: String(registration.appID), privateKeyPEM: registration.privateKeyPEM)
             )
-            app.logger.notice("Serving as GitHub App \(registration.slug) (\(registration.appID)).")
+            // The owner may have renamed the App on GitHub since it was created.
+            do {
+                let slug = try await app.gitHubAccess.appSlug()
+                if try await context.registrations.updateSlug(slug) {
+                    app.logger.notice("The GitHub App was renamed on GitHub: now \(slug).")
+                }
+            } catch {
+                app.logger.warning("Could not read the App's current name from GitHub: \(error)")
+            }
+            let slug = try await context.registrations.current()?.slug ?? registration.slug
+            app.logger.notice("Serving as GitHub App \(slug) (\(registration.appID)).")
         } else {
             app.logger.notice("No GitHub App yet. Open \(configuration.url("/setup"))?code=\(context.setupCode) to create one.")
         }

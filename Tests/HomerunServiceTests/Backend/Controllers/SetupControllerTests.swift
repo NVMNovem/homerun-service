@@ -62,4 +62,17 @@ struct SetupControllerTests {
             #expect(status.configured && status.app_slug == "homerun-funico")
         }
     }
+
+    @Test("an App renamed on GitHub is followed at start-up, so install links stay right")
+    func renamedApp() async throws {
+        try await ServiceHarness.run(slugOnGitHub: "homerun-runners") { harness in
+            let status = try await harness.send(.GET, "v1/status").content.decode(ServiceAPI.Status.self)
+            #expect(status.app_slug == "homerun-runners")
+            let saved = try await AppRegistrationStore(directory: harness.directory).current()
+            #expect(saved?.slug == "homerun-runners")
+            let home = try await harness.send(.GET, "/")
+            #expect(home.body.string.contains("apps/homerun-runners/installations/new"))
+            #expect(home.body.string.contains("homerun sign-in --service https://homerun.example.com"))
+        }
+    }
 }
