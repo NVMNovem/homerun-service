@@ -22,7 +22,7 @@ RUN export DEBIAN_FRONTEND=noninteractive \
 WORKDIR /app
 COPY --from=build /staging/homerun-service /app/
 COPY Scripts/entrypoint.sh /app/entrypoint.sh
-VOLUME /data
+# No VOLUME instruction: Railway refuses it. Mount a volume at /data (docker run -v, Fly, Railway).
 ENV HOMERUN_DATA_DIR=/data PORT=8080
 EXPOSE 8080
 # Starts as root only to give a freshly mounted volume to the service user, then drops to it.
