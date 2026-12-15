@@ -1,7 +1,13 @@
 # Homerun service
 
+[![CI](https://github.com/NVMNovem/homerun-service/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/NVMNovem/homerun-service/actions/workflows/ci.yml)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+![Swift 6.2](https://img.shields.io/badge/Swift-6.2-F05138.svg?logo=swift&logoColor=white)
+![Linux | macOS](https://img.shields.io/badge/platform-Linux%20%7C%20macOS-lightgrey.svg)
+[![Docker image](https://img.shields.io/badge/Docker-Dockerfile-2496ED.svg?logo=docker&logoColor=white)](Dockerfile)
+
 The server half of [Homerun](https://github.com/NVMNovem/homerun), which runs GitHub Actions jobs on
-your own Apple silicon Macs. You run this service yourself; Novem hosts nothing.
+your own Apple silicon Macs.
 
 It creates and holds **your own GitHub App**, signs your Macs in with GitHub's device flow, checks that
 whoever signed in administers the organisation or repository, and hands each Mac **one-job runner
