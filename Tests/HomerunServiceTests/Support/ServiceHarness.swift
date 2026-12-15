@@ -40,10 +40,11 @@ struct ServiceHarness {
 
     static func run(
         registered: Bool = true, setupCode: String = "SETUPCODE", publicApp: Bool = false,
-        limits: ServiceConfiguration.RateLimits = .init(),
+        limits: ServiceConfiguration.RateLimits = .init(), slugOnGitHub: String = "homerun-funico",
         _ body: (ServiceHarness) async throws -> Void
     ) async throws {
         let github = try await FakeGitHub()
+        github.appSlug = slugOnGitHub
         let app = try await Application.make(.testing)
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent("homerun-service-\(UUID().uuidString)")
         let device = ScriptedDeviceAuthorizer()

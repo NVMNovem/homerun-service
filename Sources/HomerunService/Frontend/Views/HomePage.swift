@@ -4,6 +4,8 @@ import SwiftWebUIStatic
 struct HomePage: View {
 
     let serviceURL: String
+    /// `homerun sign-in`, with `--service` unless this is Novem's shared instance.
+    let signInCommand: String
     /// The App's slug and install link, once the service has an App.
     let app: (slug: String, installURL: String)?
     let publicApp: Bool
@@ -38,8 +40,8 @@ struct HomePage: View {
                     }
                     Element("li") {
                         Text("On each Mac, run ")
-                        Element("code") { Text(verbatim: "homerun setup --service \(serviceURL)") }
-                        Text(" and sign in with GitHub.")
+                        Element("code") { Text(verbatim: signInCommand) }
+                        Text(" and enter the code it shows on GitHub.")
                     }
                     Element("li") {
                         Text("Give a job ")

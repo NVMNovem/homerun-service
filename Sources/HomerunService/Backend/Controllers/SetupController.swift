@@ -29,7 +29,7 @@ struct SetupController: RouteCollection {
         let registration = try await context.registrations.current()
         let gitHub = context.configuration.gitHubURL
         return .page(HomePage(
-            serviceURL: serviceURL,
+            serviceURL: serviceURL, signInCommand: signInCommand,
             app: registration.map { ($0.slug, $0.installURL(gitHubURL: gitHub).absoluteString) },
             publicApp: context.configuration.publicApp
         ), title: registration == nil ? "Set up this service" : "Homerun")
@@ -37,6 +37,11 @@ struct SetupController: RouteCollection {
 
     func privacy(request: Request) async throws -> Response {
         .page(PrivacyPage(), title: "Privacy")
+    }
+
+    /// Novem's shared instance is the Mac's default; any other needs its address.
+    var signInCommand: String {
+        serviceURL == "https://homerun.novem.international" ? "homerun sign-in" : "homerun sign-in --service \(serviceURL)"
     }
 
     func status(request: Request) async throws -> ServiceAPI.Status {
@@ -104,7 +109,7 @@ struct SetupController: RouteCollection {
     }
 
     func installed(request: Request) async throws -> Response {
-        .page(InstalledPage(serviceURL: serviceURL), title: "Installed")
+        .page(InstalledPage(signInCommand: signInCommand), title: "Installed")
     }
 
     private var serviceURL: String {

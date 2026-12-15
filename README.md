@@ -29,7 +29,7 @@ Then:
 2. Name the App, pick your personal account or an organisation, and confirm on GitHub.
 3. In the App's settings on GitHub, tick **Enable Device Flow**. (A manifest cannot set it.)
 4. Install the App on the organisation or the repositories your Macs serve.
-5. On each Mac: `homerun setup --service https://<your-address>`.
+5. On each Mac: `homerun sign-in --service https://<your-address>`, then `homerun setup`.
 
 ## Configuration
 
