@@ -109,6 +109,28 @@ struct SetupControllerTests {
         }
     }
 
+    @Test("a shared instance's front page offers its App, never an App of your own")
+    func sharedHome() async throws {
+        try await ServiceHarness.run(publicApp: true) { harness in
+            let html = try await harness.send(.GET, "").body.string
+            #expect(html.contains("/apps/homerun-funico/installations/new"))
+            #expect(html.contains("What the App can do"))
+            #expect(!html.contains("Why your own GitHub App"))
+            #expect(!html.contains("Create your GitHub App"))
+        }
+    }
+
+    @Test("once the App exists, setup is closed to anyone without the code")
+    func setupLocked() async throws {
+        try await ServiceHarness.run { harness in
+            let visitor = try await harness.send(.GET, "setup")
+            #expect(visitor.status == .seeOther && visitor.headers.first(name: .location) == "/")
+            do { let value = try await harness.send(.GET, "setup?code=WRONG").status; #expect(value == .seeOther) }
+            let operator_ = try await harness.send(.GET, "setup?code=SETUPCODE")
+            #expect(operator_.status == .ok && operator_.body.string.contains("Enable Device Flow"))
+        }
+    }
+
     @Test("status says whether the service is set up")
     func status() async throws {
         try await ServiceHarness.run { harness in
