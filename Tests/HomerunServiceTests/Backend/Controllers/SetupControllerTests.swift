@@ -152,4 +152,15 @@ struct SetupControllerTests {
             #expect(home.body.string.contains("homerun sign-in --service https://homerun.example.com"))
         }
     }
+
+    @Test("/install redirects to the Mac installer in the Homerun repository")
+    func install() async throws {
+        try await ServiceHarness.run { harness in
+            let response = try await harness.send(.GET, "install")
+            #expect(response.status == .seeOther)
+            #expect(response.headers.first(name: .location) == "https://raw.githubusercontent.com/NVMNovem/homerun/main/Scripts/install.sh")
+            let home = try await harness.send(.GET, "/")
+            #expect(home.body.string.contains("curl -fsSL https://homerun.example.com/install | bash"))
+        }
+    }
 }

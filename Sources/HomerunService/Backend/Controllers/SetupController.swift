@@ -17,6 +17,7 @@ struct SetupController: RouteCollection {
         let limited = routes.grouped(RateLimitMiddleware(limiter: context.deviceLimiter))
         routes.get(use: home)
         routes.get("privacy", use: privacy)
+        routes.get("install", use: install)
         routes.get("v1", "status", use: status)
         limited.get("setup", use: setup)
         limited.post("setup", "manifest", use: manifest)
@@ -42,6 +43,14 @@ struct SetupController: RouteCollection {
     /// Novem's shared instance is the Mac's default; any other needs its address.
     var signInCommand: String {
         serviceURL == "https://homerun.novem.international" ? "homerun sign-in" : "homerun sign-in --service \(serviceURL)"
+    }
+
+    /// `curl -fsSL <service>/install | bash`: the Mac installer from the Homerun repository, which
+    /// downloads the latest preview. A redirect, so the script is never stale here.
+    static let installerURL = "https://raw.githubusercontent.com/NVMNovem/homerun/main/Scripts/install.sh"
+
+    func install(request: Request) async throws -> Response {
+        request.redirect(to: Self.installerURL, redirectType: .normal)
     }
 
     func status(request: Request) async throws -> ServiceAPI.Status {

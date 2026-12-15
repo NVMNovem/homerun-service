@@ -39,7 +39,11 @@ struct HomePage: View {
                             : " on the repositories your Macs should serve.")
                     }
                     Element("li") {
-                        Text("On each Mac, run ")
+                        Text("On each Mac, install Homerun: ")
+                        Element("code") { Text(verbatim: "curl -fsSL \(serviceURL)/install | bash") }
+                    }
+                    Element("li") {
+                        Text("Then run ")
                         Element("code") { Text(verbatim: signInCommand) }
                         Text(" and enter the code it shows on GitHub.")
                     }
