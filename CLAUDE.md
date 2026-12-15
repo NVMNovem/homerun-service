@@ -17,4 +17,8 @@ named after their primary type, tests mirroring the source tree in `HomerunServi
 - **The API contract** is `Docs/API.md`, mirrored by `HomerunServiceClient` in NVMNovem/homerun.
   Change both together.
 - Data files are 0600 in `HOMERUN_DATA_DIR`. No crash upload, no telemetry.
+- **Runners are never Docker.** Homerun runs every job in Apple's Containerization (or a
+  Virtualization.framework macOS VM) on the Mac; nothing here may start, configure or suggest Docker
+  or another container runtime for runners or jobs. The `Dockerfile` only packages this service for
+  hosting (Railway, Fly, a VPS) and is a separate matter.
 - Tests run on Linux against `FakeGitHub`; nothing here may need a Mac.
