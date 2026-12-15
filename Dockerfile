@@ -1,7 +1,7 @@
 # Homerun service. Build: docker build -t homerun-service .
 # Run:   docker run -p 8080:8080 -v homerun-data:/data -e HOMERUN_PUBLIC_URL=https://homerun.example.com homerun-service
 
-FROM swift:6.2-noble AS build
+FROM swift:6.3-noble AS build
 WORKDIR /build
 COPY Package.* ./
 RUN swift package resolve
@@ -22,7 +22,7 @@ RUN export DEBIAN_FRONTEND=noninteractive \
 WORKDIR /app
 COPY --from=build /staging/homerun-service /app/
 COPY Scripts/entrypoint.sh /app/entrypoint.sh
-VOLUME /data
+# No VOLUME instruction: Railway refuses it. Mount a volume at /data (docker run -v, Fly, Railway).
 ENV HOMERUN_DATA_DIR=/data PORT=8080
 EXPOSE 8080
 # Starts as root only to give a freshly mounted volume to the service user, then drops to it.

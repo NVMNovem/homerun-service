@@ -8,6 +8,7 @@ import Vapor
 /// | `HOMERUN_PUBLIC_URL` | The HTTPS address GitHub and the Macs reach the service at. Required. |
 /// | `HOMERUN_DATA_DIR` | Where sessions, the App registration and the audit log are kept (default `/data`). |
 /// | `HOMERUN_SETUP_CODE` | The code that unlocks `/setup` before an App exists. Generated and logged when unset. |
+/// | `HOMERUN_PUBLIC_APP` | `true` creates a public App that any account can install: for a shared instance such as Novem's. |
 /// | `GITHUB_URL` / `GITHUB_API_URL` | For GitHub Enterprise Server; default github.com. |
 /// | `GITHUB_APP_ID`, `GITHUB_PRIVATE_KEY(_PATH)`, `GITHUB_WEBHOOK_SECRET`, `GITHUB_CLIENT_ID` | An existing App, instead of the manifest flow. |
 public struct ServiceConfiguration: Sendable {
@@ -15,6 +16,9 @@ public struct ServiceConfiguration: Sendable {
     public var publicURL: URL
     public var dataDirectory: URL
     public var setupCode: String?
+    /// Whether the App the setup page creates can be installed by any account (a shared instance)
+    /// or only by its owner (a self-hosted one).
+    public var publicApp = false
     public var gitHubURL: URL
     public var gitHubAPIURL: URL
     /// How long a Mac's session stays valid without being used.
@@ -59,6 +63,7 @@ public struct ServiceConfiguration: Sendable {
             dataDirectory: URL(fileURLWithPath: Environment.get("HOMERUN_DATA_DIR") ?? "/data", isDirectory: true),
             setupCode: Environment.get("HOMERUN_SETUP_CODE")
         )
+        configuration.publicApp = Environment.get("HOMERUN_PUBLIC_APP")?.lowercased() == "true"
         if let value = Environment.get("GITHUB_URL"), let url = URL(string: value) { configuration.gitHubURL = url }
         if let value = Environment.get("GITHUB_API_URL"), let url = URL(string: value) { configuration.gitHubAPIURL = url }
         return configuration

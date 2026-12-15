@@ -2,6 +2,7 @@ import Crypto
 import Foundation
 import GitHubAccessModels
 import GitHubAccessVapor
+import SwiftWebUIStatic
 import Vapor
 
 /// The owner's setup pages: create the GitHub App from the manifest, then install it.
@@ -15,6 +16,7 @@ struct SetupController: RouteCollection {
     func boot(routes: any RoutesBuilder) throws {
         let limited = routes.grouped(RateLimitMiddleware(limiter: context.deviceLimiter))
         routes.get(use: home)
+        routes.get("privacy", use: privacy)
         routes.get("v1", "status", use: status)
         limited.get("setup", use: setup)
         limited.post("setup", "manifest", use: manifest)
@@ -25,20 +27,21 @@ struct SetupController: RouteCollection {
 
     func home(request: Request) async throws -> Response {
         let registration = try await context.registrations.current()
-        let body = registration == nil
-            ? "<p>This service has no GitHub App yet. Open <code>/setup?code=…</code> with the setup code from the service's log.</p>"
-            : """
-              <p>Serving as GitHub App <b>\(Self.escape(registration!.slug))</b>.</p>
-              <p><a href="\(Self.escape(registration!.installURL(gitHubURL: context.configuration.gitHubURL).absoluteString))">Install the App</a> \
-              on the organisation or repositories your Macs serve, then on each Mac: <code>\(Self.escape(signInCommand))</code></p>
-              """
-        return Self.page("Homerun service", body)
+        let gitHub = context.configuration.gitHubURL
+        return .page(HomePage(
+            serviceURL: serviceURL, signInCommand: signInCommand,
+            app: registration.map { ($0.slug, $0.installURL(gitHubURL: gitHub).absoluteString) },
+            publicApp: context.configuration.publicApp
+        ), title: registration == nil ? "Set up this service" : "Homerun")
+    }
+
+    func privacy(request: Request) async throws -> Response {
+        .page(PrivacyPage(), title: "Privacy")
     }
 
     /// Novem's shared instance is the Mac's default; any other needs its address.
     var signInCommand: String {
-        let url = context.configuration.publicURL.absoluteString.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
-        return url == "https://homerun.novem.international" ? "homerun sign-in" : "homerun sign-in --service \(url)"
+        serviceURL == "https://homerun.novem.international" ? "homerun sign-in" : "homerun sign-in --service \(serviceURL)"
     }
 
     func status(request: Request) async throws -> ServiceAPI.Status {
@@ -48,17 +51,12 @@ struct SetupController: RouteCollection {
 
     func setup(request: Request) async throws -> Response {
         if let registration = try await context.registrations.current() { return nextSteps(registration) }
-        try checkCode(request.query[String.self, at: "code"])
-        let code = Self.escape(request.query[String.self, at: "code"] ?? "")
-        return Self.page("Create the GitHub App", """
-        <p>Homerun creates a private GitHub App for you. GitHub shows its permissions before you confirm.</p>
-        <form method="post" action="/setup/manifest">
-          <input type="hidden" name="code" value="\(code)">
-          <p><label>App name<br><input name="name" value="Homerun" maxlength="34" required></label></p>
-          <p><label>Organisation that owns the App (leave empty for your personal account)<br><input name="organization" maxlength="39"></label></p>
-          <p><button type="submit">Continue on GitHub</button></p>
-        </form>
-        """)
+        let code = request.query[String.self, at: "code"]
+        try checkCode(code)
+        // `?organization=` fills the owner in, so a link can carry it.
+        let organization = request.query[String.self, at: "organization"].flatMap { RunnerTarget.isLogin($0) ? $0 : nil } ?? ""
+        return .page(SetupPage(code: code ?? "", organization: organization, publicApp: context.configuration.publicApp),
+                     title: "Create your GitHub App", scripts: [.inline(SetupPage.script)])
     }
 
     func manifest(request: Request) async throws -> Response {
@@ -67,27 +65,28 @@ struct SetupController: RouteCollection {
         let form = try request.content.decode(Form.self)
         try checkCode(form.code)
 
-        let name = (form.name ?? "Homerun").trimmingCharacters(in: .whitespaces)
-        guard (1...34).contains(name.count) else { throw Abort(.badRequest, reason: "A GitHub App name is 1 to 34 characters.") }
         let organization = form.organization?.trimmingCharacters(in: .whitespaces).nilIfEmpty
         if let organization, !RunnerTarget.isLogin(organization) { throw Abort(.badRequest, reason: "That is not an organisation login.") }
+        // Plain "Homerun" belongs to the `homerun` account, so an empty name gets one that is free.
+        let name = form.name?.trimmingCharacters(in: .whitespaces).nilIfEmpty ?? AppName.fallback(organization: organization)
+        guard (1...AppName.maximumLength).contains(name.count) else {
+            throw Abort(.badRequest, reason: "A GitHub App name is 1 to \(AppName.maximumLength) characters.")
+        }
 
         let configuration = context.configuration
-        let manifest = GitHubAppManifest.homerunRunner(
+        var manifest = GitHubAppManifest.homerunRunner(
             name: name, url: URL(string: "https://github.com/NVMNovem/homerun")!,
             webhookURL: configuration.url("/github/webhook"), redirectURL: configuration.url("/setup/created"),
             setupURL: configuration.url("/setup/installed")
         )
+        // A shared instance serves every account that installs its App.
+        manifest.isPublic = configuration.publicApp
         let flow = request.application.gitHubAccess.manifest(states: context.setupStates)
         let registration = try await flow.begin(manifest, owner: organization.map { .organization($0) } ?? .user, for: "setup")
         let action = Self.retarget(registration.url, gitHubURL: configuration.gitHubURL)
-        return Self.page("Continue on GitHub", """
-        <form id="manifest" method="post" action="\(Self.escape(action.absoluteString))">
-          <input type="hidden" name="\(registration.formFieldName)" value="\(Self.escape(registration.manifestJSON))">
-          <p><button type="submit">Create the App on GitHub</button></p>
-        </form>
-        <script>document.getElementById('manifest').submit()</script>
-        """)
+        return .page(ManifestRedirectPage(action: action.absoluteString, fieldName: registration.formFieldName,
+                                          manifestJSON: registration.manifestJSON),
+                     title: "Continue on GitHub", scripts: [.inline(ManifestRedirectPage.script)])
     }
 
     func created(_ conversion: GitHubAppManifestConversion, request: Request) async throws -> Response {
@@ -105,23 +104,24 @@ struct SetupController: RouteCollection {
     }
 
     func installed(request: Request) async throws -> Response {
-        Self.page("Installed", """
-        <p>The App is installed. On each Mac, run:</p>
-        <pre>\(Self.escape(signInCommand))</pre>
-        """)
+        .page(InstalledPage(signInCommand: signInCommand), title: "Installed")
+    }
+
+    private var serviceURL: String {
+        var url = context.configuration.publicURL.absoluteString
+        while url.hasSuffix("/") { url.removeLast() }
+        return url
     }
 
     private func nextSteps(_ registration: AppRegistration) -> Response {
         let gitHub = context.configuration.gitHubURL
+        // An organisation's Apps live under its settings, a personal account's under the user's.
         let settings = registration.ownerLogin.map { gitHub.appendingPathComponent("organizations/\($0)/settings/apps/\(registration.slug)") }
-        let userSettings = gitHub.appendingPathComponent("settings/apps/\(registration.slug)")
-        return Self.page("Two more steps", """
-        <p>GitHub App <b>\(Self.escape(registration.slug))</b> exists.</p>
-        <ol>
-          <li>Open the App's settings (<a href="\(Self.escape(userSettings.absoluteString))">personal</a>\(settings.map { " or <a href=\"\(Self.escape($0.absoluteString))\">organisation</a>" } ?? "")), tick <b>Enable Device Flow</b> and save. GitHub does not let a manifest set it.</li>
-          <li><a href="\(Self.escape(registration.installURL(gitHubURL: gitHub).absoluteString))">Install the App</a> on the organisation or the repositories your Macs serve.</li>
-        </ol>
-        """)
+            ?? gitHub.appendingPathComponent("settings/apps/\(registration.slug)")
+        return .page(NextStepsPage(slug: registration.slug, settingsURL: settings.absoluteString,
+                                   installURL: registration.installURL(gitHubURL: gitHub).absoluteString,
+                                   publicApp: context.configuration.publicApp),
+                     title: "Two more steps")
     }
 
     // MARK: Helpers
@@ -142,26 +142,6 @@ struct SetupController: RouteCollection {
         components.host = gitHubURL.host
         components.port = gitHubURL.port
         return components.url ?? url
-    }
-
-    static func escape(_ value: String) -> String {
-        value.replacingOccurrences(of: "&", with: "&amp;").replacingOccurrences(of: "<", with: "&lt;")
-            .replacingOccurrences(of: ">", with: "&gt;").replacingOccurrences(of: "\"", with: "&quot;").replacingOccurrences(of: "'", with: "&#39;")
-    }
-
-    static func page(_ title: String, _ body: String) -> Response {
-        let html = """
-        <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-        <title>\(escape(title))</title>
-        <style>body{font:16px/1.5 -apple-system,system-ui,sans-serif;max-width:40rem;margin:3rem auto;padding:0 1rem}code,pre{background:#f2f2f2;padding:.1rem .3rem;border-radius:4px}input{font:inherit;padding:.3rem;width:100%}</style>
-        </head><body><h1>\(escape(title))</h1>\(body)</body></html>
-        """
-        var headers = HTTPHeaders()
-        headers.contentType = .html
-        headers.cacheControl = .init(noStore: true)
-        headers.add(name: "X-Frame-Options", value: "DENY")
-        headers.add(name: "Referrer-Policy", value: "no-referrer")
-        return Response(status: .ok, headers: headers, body: .init(string: html))
     }
 }
 
