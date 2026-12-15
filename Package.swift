@@ -11,10 +11,9 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/vapor/vapor.git", from: "4.115.0"),
-        // Pinned to the branches that add the runner endpoints and the homerunRunner preset until
-        // they are released; switch to version requirements then.
-        .package(url: "https://github.com/NVMNovem/github-access-vapor.git", branch: "claude/project-thread-02618k"),
-        .package(url: "https://github.com/NVMNovem/github-access-api.git", branch: "claude/project-thread-02618k"),
+        // 1.5.0 adds the runner endpoints and workflow_job; 1.1.0 adds the homerunRunner preset.
+        .package(url: "https://github.com/NVMNovem/github-access-vapor.git", from: "1.5.0"),
+        .package(url: "https://github.com/NVMNovem/github-access-api.git", from: "1.1.0"),
     ],
     targets: [
         .target(
