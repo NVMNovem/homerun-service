@@ -4,7 +4,6 @@
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 ![Swift 6.2](https://img.shields.io/badge/Swift-6.2-F05138.svg?logo=swift&logoColor=white)
 ![Linux | macOS](https://img.shields.io/badge/platform-Linux%20%7C%20macOS-lightgrey.svg)
-[![Docker image](https://img.shields.io/badge/Docker-Dockerfile-2496ED.svg?logo=docker&logoColor=white)](Dockerfile)
 
 The server half of [Homerun](https://github.com/NVMNovem/homerun), which runs GitHub Actions jobs on
 your own Apple silicon Macs.
