@@ -45,8 +45,13 @@ struct SetupController: RouteCollection {
     }
 
     func setup(request: Request) async throws -> Response {
-        if let registration = try await context.registrations.current() { return nextSteps(registration) }
         let code = request.query[String.self, at: "code"]
+        if let registration = try await context.registrations.current() {
+            // Once the App exists, setup is over: only the operator, with the code, sees what is
+            // left to do; everyone else goes to the front page.
+            guard (try? checkCode(code)) != nil else { return request.redirect(to: "/") }
+            return nextSteps(registration)
+        }
         try checkCode(code)
         // `?organization=` fills the owner in, so a link can carry it.
         let organization = request.query[String.self, at: "organization"].flatMap { RunnerTarget.isLogin($0) ? $0 : nil } ?? ""
