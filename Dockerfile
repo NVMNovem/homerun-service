@@ -6,6 +6,8 @@ WORKDIR /build
 COPY Package.* ./
 RUN swift package resolve
 COPY Sources ./Sources
+# SwiftPM needs the test target's folder to read the manifest, even for a release build.
+COPY Tests ./Tests
 RUN swift build -c release --static-swift-stdlib --product homerun-service \
  && mkdir /staging \
  && cp "$(swift build -c release --show-bin-path)/homerun-service" /staging/
