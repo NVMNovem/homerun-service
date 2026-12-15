@@ -1,5 +1,7 @@
 # Privacy
 
+<!-- The service shows this at /privacy (Frontend/Views/PrivacyPage.swift); change both together. -->
+
 What a Homerun service learns about the people and Macs that use it. This applies to Novem's shared
 instance and to every self-hosted one.
 

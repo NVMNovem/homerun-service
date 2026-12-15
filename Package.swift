@@ -1,4 +1,4 @@
-// swift-tools-version: 6.0
+// swift-tools-version: 6.2
 
 import PackageDescription
 
@@ -14,6 +14,8 @@ let package = Package(
         // 1.5.0 adds the runner endpoints and workflow_job; 1.1.0 adds the homerunRunner preset.
         .package(url: "https://github.com/NVMNovem/github-access-vapor.git", from: "1.5.0"),
         .package(url: "https://github.com/NVMNovem/github-access-api.git", from: "1.1.0"),
+        // The setup and privacy pages, rendered on the server.
+        .package(url: "https://github.com/NVMNovem/swift-web-ui.git", from: "1.4.4"),
     ],
     targets: [
         .target(
@@ -22,6 +24,7 @@ let package = Package(
                 .product(name: "Vapor", package: "vapor"),
                 .product(name: "GitHubAccessVapor", package: "github-access-vapor"),
                 .product(name: "GitHubAccessModels", package: "github-access-api"),
+                .product(name: "SwiftWebUIStatic", package: "swift-web-ui"),
             ]
         ),
         .executableTarget(

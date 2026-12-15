@@ -65,6 +65,50 @@ struct SetupControllerTests {
         }
     }
 
+    @Test("the setup page explains the private App and names it after the organisation")
+    func setupPage() async throws {
+        try await ServiceHarness.run(registered: false) { harness in
+            let html = try await harness.send(.GET, "setup?code=SETUPCODE&organization=funico-nv").body.string
+            #expect(html.contains("Why your own GitHub App?"))
+            #expect(html.contains("value=\"Homerun for funico-nv\""))
+            #expect(html.contains("value=\"SETUPCODE\""))
+            // A login that is not one is ignored rather than echoed.
+            let odd = try await harness.send(.GET, "setup?code=SETUPCODE&organization=%3Cscript%3E").body.string
+            #expect(!odd.contains("<script>alert") && !odd.contains("Homerun for <"))
+        }
+    }
+
+    @Test("an empty name becomes one GitHub has not given away")
+    func emptyName() async throws {
+        try await ServiceHarness.run(registered: false) { harness in
+            let form = try await harness.send(.POST, "setup/manifest", headers: ["Content-Type": "application/x-www-form-urlencoded"],
+                                              body: ByteBuffer(string: "code=SETUPCODE&name=&organization=funico-nv"))
+            let html = form.body.string.replacingOccurrences(of: "&quot;", with: "\"")
+            #expect(html.contains("\"name\":\"Homerun for funico-nv\""))
+        }
+    }
+
+    @Test("the suggested App name fits GitHub's limit")
+    func suggestedName() {
+        #expect(AppName.suggested(organization: "NVMNovem") == "Homerun for NVMNovem")
+        #expect(AppName.suggested(organization: " ") == nil)
+        let long = String(repeating: "a", count: 39)
+        #expect(AppName.suggested(organization: long)?.count == AppName.maximumLength)
+        #expect(AppName.fallback(organization: nil).hasPrefix("Homerun runners "))
+    }
+
+    @Test("the front page and the privacy page render")
+    func pages() async throws {
+        try await ServiceHarness.run { harness in
+            let home = try await harness.send(.GET, "")
+            #expect(home.status == .ok && home.headers.contentType == .html)
+            #expect(home.body.string.contains("homerun setup --service https://homerun.example.com"))
+            #expect(home.body.string.contains("/apps/homerun-funico/installations/new"))
+            let privacy = try await harness.send(.GET, "privacy")
+            #expect(privacy.status == .ok && privacy.body.string.contains("does not store GitHub tokens"))
+        }
+    }
+
     @Test("status says whether the service is set up")
     func status() async throws {
         try await ServiceHarness.run { harness in
