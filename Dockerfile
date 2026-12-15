@@ -1,7 +1,7 @@
 # Homerun service. Build: docker build -t homerun-service .
 # Run:   docker run -p 8080:8080 -v homerun-data:/data -e HOMERUN_PUBLIC_URL=https://homerun.example.com homerun-service
 
-FROM swift:6.2-noble AS build
+FROM swift:6.3-noble AS build
 WORKDIR /build
 COPY Package.* ./
 RUN swift package resolve

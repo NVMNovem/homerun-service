@@ -1,5 +1,5 @@
 {
-  "originHash" : "5c8c05281186174256c7f9d48a4b9e498f2783099f312437bae8a1d29582e4a9",
+  "originHash" : "ff1a2780380bbe2d05cf601d106f724ea55ace22f214ba01b68771e2c2301915",
   "pins" : [
     {
       "identity" : "async-http-client",
@@ -44,6 +44,15 @@
       "state" : {
         "revision" : "f6c382a7b8276394ef9e9679e26f41efbc445f2c",
         "version" : "1.5.0"
+      }
+    },
+    {
+      "identity" : "javascriptkit",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/swiftwasm/JavaScriptKit.git",
+      "state" : {
+        "revision" : "c9e8ac504654a32bfb1cd7df3facf42f32709608",
+        "version" : "0.65.0"
       }
     },
     {
@@ -173,6 +182,15 @@
       }
     },
     {
+      "identity" : "swift-css",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/NVMNovem/swift-css",
+      "state" : {
+        "revision" : "94258f640baead85041a4fc8a174e8e966f7ebdc",
+        "version" : "1.0.6"
+      }
+    },
+    {
       "identity" : "swift-distributed-tracing",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/apple/swift-distributed-tracing.git",
@@ -191,6 +209,15 @@
       }
     },
     {
+      "identity" : "swift-html",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/NVMNovem/swift-html",
+      "state" : {
+        "revision" : "999401352d61dd92dd5ec769dc1de0d09abd2957",
+        "version" : "1.0.0"
+      }
+    },
+    {
       "identity" : "swift-http-structured-headers",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/apple/swift-http-structured-headers.git",
@@ -206,6 +233,15 @@
       "state" : {
         "revision" : "bff4b6903cdc99dda49649dd52f46c11cfd3ed50",
         "version" : "1.8.0"
+      }
+    },
+    {
+      "identity" : "swift-localization",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/NVMNovem/swift-localization",
+      "state" : {
+        "revision" : "c952fcdbfa4c645cdb4f3ac3e640abea1e92be91",
+        "version" : "0.0.2"
       }
     },
     {
@@ -281,6 +317,15 @@
       }
     },
     {
+      "identity" : "swift-observation",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/NVMNovem/swift-observation",
+      "state" : {
+        "revision" : "790e9a35712dc65a5b431314339251172e730bed",
+        "version" : "0.1.0"
+      }
+    },
+    {
       "identity" : "swift-openapi-generator",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/apple/swift-openapi-generator",
@@ -326,12 +371,30 @@
       }
     },
     {
+      "identity" : "swift-syntax",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/swiftlang/swift-syntax",
+      "state" : {
+        "revision" : "79e4b74a295b6eb74a8b585e3a39d29e70c1dbd1",
+        "version" : "603.0.2"
+      }
+    },
+    {
       "identity" : "swift-system",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/apple/swift-system.git",
       "state" : {
         "revision" : "97add3185a407c9c2a8b5a09578c49bda2706dba",
         "version" : "1.9.1"
+      }
+    },
+    {
+      "identity" : "swift-web-ui",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/NVMNovem/swift-web-ui.git",
+      "state" : {
+        "revision" : "149f45bc975a0dd440d2f5e19dd7e5bcc371bf24",
+        "version" : "1.4.4"
       }
     },
     {
