@@ -57,8 +57,8 @@ enum PageStyle {
     static let tint = Color("var(--tint)")
 
     static let base = """
-    :root{--bg:#f6f7f9;--card:#fff;--text:#16181d;--muted:#5d6470;--line:#e3e6eb;--accent:#e8590c;--tint:#fff4ec;--code:#f1f3f5}
-    @media (prefers-color-scheme:dark){:root{--bg:#0f1115;--card:#171a20;--text:#e9ebef;--muted:#9aa2ae;--line:#2a2f38;--accent:#ff8a3d;--tint:#2a1d14;--code:#20242c}}
+    :root{--bg:#f6f7f9;--card:#fff;--text:#16181d;--muted:#5d6470;--line:#e3e6eb;--accent:#0a8a84;--on-accent:#fff;--tint:#e9f7f6;--code:#f1f3f5}
+    @media (prefers-color-scheme:dark){:root{--bg:#0f1115;--card:#171a20;--text:#e9ebef;--muted:#9aa2ae;--line:#2a2f38;--accent:#3fd4c8;--on-accent:#06201e;--tint:#10292a;--code:#20242c}}
     *{box-sizing:border-box}
     body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
     h1,h2,h3,p{margin:0}
@@ -72,7 +72,7 @@ enum PageStyle {
     label{display:flex;flex-direction:column;gap:.35rem;font-weight:600;align-self:stretch}
     input[type=text]{font:inherit;font-weight:400;padding:.6rem .75rem;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);width:100%}
     input[type=text]:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
-    button,.button{font:inherit;font-weight:600;cursor:pointer;display:inline-block;padding:.7rem 1.2rem;border-radius:999px;border:0;background:var(--accent);color:#fff;text-decoration:none}
+    button,.button{font:inherit;font-weight:600;cursor:pointer;display:inline-block;padding:.7rem 1.2rem;border-radius:999px;border:0;background:var(--accent);color:var(--on-accent);text-decoration:none}
     button:hover,.button:hover{filter:brightness(1.08)}
     table{border-collapse:collapse;width:100%;font-size:15px}
     th,td{text-align:left;vertical-align:top;padding:.5rem .5rem .5rem 0;border-bottom:1px solid var(--line)}
