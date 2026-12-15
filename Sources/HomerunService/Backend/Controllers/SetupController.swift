@@ -63,11 +63,13 @@ struct SetupController: RouteCollection {
         if let organization, !RunnerTarget.isLogin(organization) { throw Abort(.badRequest, reason: "That is not an organisation login.") }
 
         let configuration = context.configuration
-        let manifest = GitHubAppManifest.homerunRunner(
+        var manifest = GitHubAppManifest.homerunRunner(
             name: name, url: URL(string: "https://github.com/NVMNovem/homerun")!,
             webhookURL: configuration.url("/github/webhook"), redirectURL: configuration.url("/setup/created"),
             setupURL: configuration.url("/setup/installed")
         )
+        // A shared instance serves every account that installs its App.
+        manifest.isPublic = configuration.publicApp
         let flow = request.application.gitHubAccess.manifest(states: context.setupStates)
         let registration = try await flow.begin(manifest, owner: organization.map { .organization($0) } ?? .user, for: "setup")
         let action = Self.retarget(registration.url, gitHubURL: configuration.gitHubURL)

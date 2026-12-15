@@ -39,7 +39,7 @@ struct ServiceHarness {
     static let webhookSecret = "whsec-test"
 
     static func run(
-        registered: Bool = true, setupCode: String = "SETUPCODE",
+        registered: Bool = true, setupCode: String = "SETUPCODE", publicApp: Bool = false,
         limits: ServiceConfiguration.RateLimits = .init(),
         _ body: (ServiceHarness) async throws -> Void
     ) async throws {
@@ -76,6 +76,7 @@ struct ServiceHarness {
                 gitHubURL: github.baseURL, gitHubAPIURL: github.baseURL
             )
             configuration.limits = limits
+            configuration.publicApp = publicApp
             try await HomerunService.configure(app, configuration: configuration, deviceAuthorizer: device)
             try await body(ServiceHarness(app: app, github: github, directory: directory, device: device))
         } catch {

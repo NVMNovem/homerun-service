@@ -55,6 +55,16 @@ struct SetupControllerTests {
         }
     }
 
+    @Test("a self-hosted App is private; a shared instance's App is public", arguments: [false, true])
+    func appVisibility(publicApp: Bool) async throws {
+        try await ServiceHarness.run(registered: false, publicApp: publicApp) { harness in
+            let form = try await harness.send(.POST, "setup/manifest", headers: ["Content-Type": "application/x-www-form-urlencoded"],
+                                              body: ByteBuffer(string: "code=SETUPCODE&name=Homerun"))
+            let html = form.body.string.replacingOccurrences(of: "&quot;", with: "\"")
+            #expect(html.contains("\"public\":\(publicApp)"))
+        }
+    }
+
     @Test("status says whether the service is set up")
     func status() async throws {
         try await ServiceHarness.run { harness in

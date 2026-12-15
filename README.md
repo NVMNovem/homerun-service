@@ -8,13 +8,17 @@ whoever signed in administers the organisation or repository, and hands each Mac
 configurations**, never a token. It also receives `workflow_job` webhooks so Macs learn about queued
 jobs without polling.
 
-Without a service, Homerun works with a fine-grained token on the Mac instead; see the Homerun README.
+Novem runs a shared instance that Homerun uses by default: install the Homerun App and sign in, and
+nothing needs hosting. This repository is for running your own instead, if you want your own App and
+your own server. Without any service, Homerun also works with a fine-grained token on the Mac; see the
+Homerun README.
 
 ## Run it
 
 You need a host with a public HTTPS address (GitHub must reach the webhook) and a small persistent
 volume. Guides:
 
+- [Railway](Docs/Deploy-Railway.md), which is where Novem's instance runs
 - [Fly.io](Docs/Deploy-Fly.md)
 - [Any Docker host with Caddy](Docs/Deploy-Docker.md) (a VPS, a home server behind a tunnel, …)
 
@@ -34,11 +38,12 @@ Then:
 | `HOMERUN_PUBLIC_URL` | Required. The HTTPS address of the service. |
 | `HOMERUN_DATA_DIR` | Default `/data`: the App registration, sessions and audit log. |
 | `HOMERUN_SETUP_CODE` | Unlocks `/setup` before an App exists. Generated and logged if unset. |
+| `HOMERUN_PUBLIC_APP` | `true` makes the setup page create a public App that any account can install, for a shared instance. Default: private. |
 | `GITHUB_APP_ID`, `GITHUB_PRIVATE_KEY_PATH` or `GITHUB_PRIVATE_KEY`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `GITHUB_WEBHOOK_SECRET`, `GITHUB_APP_SLUG` | Use an App you created yourself instead of the setup page; nothing is written to disk then. |
 | `GITHUB_URL`, `GITHUB_API_URL` | GitHub Enterprise Server. |
 | `PORT` | Default 8080. |
 
-Read [Security](Docs/Security.md) before you deploy, and [Upgrading](Docs/Upgrading.md) before you update.
+Read [Security](Docs/Security.md) and [Privacy](Docs/Privacy.md) before you deploy, and [Upgrading](Docs/Upgrading.md) before you update.
 The API the Mac calls is in [Docs/API.md](Docs/API.md).
 
 ## Develop
