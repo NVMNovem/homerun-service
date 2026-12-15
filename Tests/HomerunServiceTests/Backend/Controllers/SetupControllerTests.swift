@@ -115,6 +115,7 @@ struct SetupControllerTests {
             let html = try await harness.send(.GET, "").body.string
             #expect(html.contains("/apps/homerun-funico/installations/new"))
             #expect(html.contains("What the App can do"))
+            #expect(html.contains("Run your own") && html.contains("homerun-service#run-it"))
             #expect(!html.contains("Why your own GitHub App"))
             #expect(!html.contains("Create your GitHub App"))
         }

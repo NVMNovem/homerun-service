@@ -12,6 +12,23 @@ struct HomePage: View {
         PageLayout(app == nil ? "Set up this service" : "Homerun") {
             if let app {
                 Text("Self-hosted GitHub Actions runners on your Apple silicon Macs, one fresh virtual machine per job.", semanticRole: .p)
+                if publicApp {
+                    HStack(alignment: .top, spacing: .px(16)) {
+                        OptionCard(
+                            title: "Use the shared App",
+                            text: "Install Novem's Homerun App and start in a minute. Nothing to host; you choose which repositories it reaches.",
+                            action: "Install the Homerun App", destination: app.installURL, primary: true
+                        )
+                        OptionCard(
+                            title: "Run your own",
+                            text: "Host the open-source Homerun service yourself. It creates a private GitHub App for your organisation, so access and keys stay in-house.",
+                            action: "How to run your own", destination: "https://github.com/NVMNovem/homerun-service#run-it", primary: false
+                        )
+                    }
+                    .flexWrap(.wrap)
+                    .alignSelf(.stretch)
+                    Text("Get started with the shared App", semanticRole: .h2).font(.headline).padding(.top, .px(8))
+                }
                 Element("ol") {
                     Element("li") {
                         Link("Install the Homerun App", destination: app.installURL)
@@ -60,13 +77,32 @@ struct SharedAppNote: View {
                     Text("The service only hands your Mac a one-job runner configuration; your code and build output never pass through it. ")
                     Link("What the service keeps", destination: "/privacy")
                 }
-                Element("li") {
-                    Text("Rather keep it all in-house? ").bold()
-                    Text("Homerun is open source: ")
-                    Link("run your own service", destination: "https://github.com/NVMNovem/homerun-service#readme")
-                    Text(" with a private App for your organisation.")
-                }
             }
         }
+    }
+}
+
+/// One of the two ways to use Homerun, side by side on the shared instance's front page.
+struct OptionCard: View {
+
+    let title: String
+    let text: String
+    let action: String
+    let destination: String
+    let primary: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: .px(10)) {
+            Text(verbatim: title, semanticRole: .h3).font(.headline)
+            Text(verbatim: text, semanticRole: .p).font(.callout).foregroundStyle(PageStyle.muted).flexGrow(1)
+            Link(action, destination: destination).attribute("class", primary ? "button" : "button secondary")
+        }
+        .padding(.px(20))
+        .border(width: .px(1), color: primary ? PageStyle.accent : PageStyle.line)
+        .cornerRadius(.px(12))
+        .flexGrow(1)
+        .flexBasis(.px(240))
+        .minWidth(.zero)
+        .alignSelf(.stretch)
     }
 }
