@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    container: swift:6.2-noble
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift build --build-tests
+      - run: swift test --skip-build
+
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t homerun-service:ci .
+      - name: Starts and refuses to run without a public URL
+        run: |
+          set +e
+          docker run --rm homerun-service:ci > out.txt 2>&1
+          code=$?
+          cat out.txt
+          test "$code" -ne 0 && grep -q "HOMERUN_PUBLIC_URL" out.txt
+      - name: Serves its status page
+        run: |
+          docker run -d --name svc -p 8080:8080 -e HOMERUN_PUBLIC_URL=http://localhost:8080 homerun-service:ci
+          for i in $(seq 1 30); do curl -fsS localhost:8080/v1/status && break; sleep 1; done
+          curl -fsS localhost:8080/v1/status | grep -q '"configured":false'
+          docker logs svc 2>&1 | grep -q "/setup?code="
+          docker rm -f svc
