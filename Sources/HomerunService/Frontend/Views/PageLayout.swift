@@ -64,7 +64,7 @@ enum PageStyle {
     h1,h2,h3,p{margin:0}
     a{color:var(--accent)}
     code,pre{font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--code);border-radius:6px}
-    code{padding:.1rem .35rem}
+    code{padding:.1rem .35rem;overflow-wrap:anywhere}
     pre{margin:0;padding:.75rem 1rem;overflow-x:auto;white-space:pre-wrap;word-break:break-all}
     pre,table{align-self:stretch}
     ol,ul{margin:0;padding-left:1.25rem}
@@ -74,6 +74,7 @@ enum PageStyle {
     input[type=text]:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
     button,.button{font:inherit;font-weight:600;cursor:pointer;display:inline-block;padding:.7rem 1.2rem;border-radius:999px;border:0;background:var(--accent);color:var(--on-accent);text-decoration:none}
     button:hover,.button:hover{filter:brightness(1.08)}
+    .button.secondary{background:transparent;color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent)}
     table{border-collapse:collapse;width:100%;font-size:15px}
     th,td{text-align:left;vertical-align:top;padding:.5rem .5rem .5rem 0;border-bottom:1px solid var(--line)}
     th{font-weight:600}
