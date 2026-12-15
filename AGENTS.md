@@ -21,4 +21,28 @@ named after their primary type, tests mirroring the source tree in `HomerunServi
   Virtualization.framework macOS VM) on the Mac; nothing here may start, configure or suggest Docker
   or another container runtime for runners or jobs. The `Dockerfile` only packages this service for
   hosting (Railway, Fly, a VPS) and is a separate matter.
-- Tests run on Linux against `FakeGitHub`; nothing here may need a Mac.
+- Tests run on Linux against `FakeGitHub`; nothing here may need a Mac.## Branches and pull requests
+
+### Branch naming
+Name every branch you create `<type>/<short-description>`, in lowercase kebab-case, max ~50 characters.
+Pick the type that best describes the main change:
+
+| Type          | Use for                                                    |
+|---------------|------------------------------------------------------------|
+| `feat`        | A new feature or user-facing capability                    |
+| `fix`         | A bug fix                                                  |
+| `improvement` | Enhancing existing behaviour, performance or UX (not a bug) |
+| `refactor`    | Code restructuring with no behaviour change                |
+| `docs`        | Documentation only                                         |
+| `tests`       | Adding or updating tests only                              |
+| `chore`       | Build, CI, dependencies, config, tooling                   |
+
+Examples: `feat/order-pickup-times`, `fix/basket-total-rounding`, `docs/api-setup`.
+
+- If a change spans several types, use the type of the most significant change.
+- If the session started on an automatically named branch (e.g. `claude/...`) and nothing has been pushed yet, rename it with `git branch -m <type>/<short-description>` before the first push.
+- Never rename a branch that has already been pushed or has an open PR.
+
+### Pull request titles
+Use the same type as the branch, in conventional-commit style:
+`<type>: <short summary in imperative mood>`, e.g. `fix: correct basket total rounding`.
