@@ -51,7 +51,7 @@ These are checked in review, so please read them before you change anything near
 
 ## Code style
 
-- Code lives in `Backend/`, in plural role folders (`Models/`, `Services/`, …), one file per primary
+- Code lives in `Backend/` and `Frontend/`, in plural role folders (`Models/`, `Services/`, …), one file per primary
   type, named after it.
 - Tests mirror the source tree in `HomerunServiceTests`.
 
