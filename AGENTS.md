@@ -21,7 +21,14 @@ named after their primary type, tests mirroring the source tree in `HomerunServi
   Virtualization.framework macOS VM) on the Mac; nothing here may start, configure or suggest Docker
   or another container runtime for runners or jobs. The `Dockerfile` only packages this service for
   hosting (Railway, Fly, a VPS) and is a separate matter.
-- Tests run on Linux against `FakeGitHub`; nothing here may need a Mac.## Branches and pull requests
+- Tests run on Linux against `FakeGitHub`; nothing here may need a Mac.
+- **Web pages are built with [swift-web-ui](https://github.com/NVMNovem/swift-web-ui).** Every
+  page or website this service serves (landing, setup, privacy, install and callback pages on
+  homerun.novem.international) is a SwiftWebUI `View` rendered with `SwiftWebUIStatic`, under
+  `Frontend/Views`. No hand-written HTML strings, Leaf or other templating, and no JavaScript or
+  CSS framework; if SwiftWebUI lacks something, add it to swift-web-ui rather than working around it.
+
+## Branches and pull requests
 
 ### Branch naming
 Name every branch you create `<type>/<short-description>`, in lowercase kebab-case, max ~50 characters.
