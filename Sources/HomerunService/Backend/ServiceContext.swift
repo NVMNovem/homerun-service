@@ -10,6 +10,9 @@ public final class ServiceContext: Sendable {
     public let sessions: SessionStore
     public let audit: AuditLog
     public let jobs: JobBoard
+    public let watches: MacWatchStore
+    public let events: EventHub
+    public let watchdog: Watchdog
     public let adminCheck: AdminCheck
     public let deviceAuthorizer: any DeviceAuthorizer
     public let setupStates: InMemoryGitHubSetupStateStore
@@ -20,12 +23,19 @@ public final class ServiceContext: Sendable {
     let apiLimiter: RateLimiter
     let mintLimiter: RateLimiter
 
-    public init(application: Application, configuration: ServiceConfiguration, deviceAuthorizer: (any DeviceAuthorizer)? = nil) {
+    public init(application: Application, configuration: ServiceConfiguration, deviceAuthorizer: (any DeviceAuthorizer)? = nil,
+                rerouter: any JobRerouter = NoJobRerouter()) {
         self.configuration = configuration
         self.registrations = AppRegistrationStore(directory: configuration.dataDirectory)
         self.sessions = SessionStore(directory: configuration.dataDirectory, lifetime: configuration.sessionLifetime)
-        self.audit = AuditLog(directory: configuration.dataDirectory)
-        self.jobs = JobBoard()
+        let jobs = JobBoard(), watches = MacWatchStore(directory: configuration.dataDirectory)
+        let audit = AuditLog(directory: configuration.dataDirectory)
+        let events = EventHub(watches: watches)
+        self.jobs = jobs
+        self.watches = watches
+        self.events = events
+        self.audit = audit
+        self.watchdog = Watchdog(hub: events, store: watches, board: jobs, application: application, audit: audit, rerouter: rerouter)
         self.adminCheck = AdminCheck(application: application, lifetime: configuration.adminCacheLifetime)
         self.deviceAuthorizer = deviceAuthorizer ?? GitHubDeviceAuthorizer(
             client: application.client, gitHubURL: configuration.gitHubURL, apiURL: configuration.gitHubAPIURL

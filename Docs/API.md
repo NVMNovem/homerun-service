@@ -41,7 +41,39 @@ Minting refuses (403, audited):
   the Default group, which allows them unless restricted).
 
 Queued jobs come from `workflow_job` webhooks. For a repository no webhook has mentioned since the
-service started, GitHub is asked instead. Pushed events over a WebSocket arrive with milestone M3.6.
+service started, GitHub is asked instead. A Mac connected to `/v1/events` gets them pushed and polls
+only as a safety net.
+
+## Job events and the watchdog
+
+`GET /v1/events` upgrades to a WebSocket (same `Authorization: Bearer` session). Each frame is one
+JSON text object with a `type`. The Mac must say `hello` within 10 seconds; anything invalid gets an
+`error` frame and the socket closes. The service pings every 30 seconds.
+
+| From | Frame | Fields |
+|---|---|---|
+| Mac | `hello` | `mac` (runner-name prefix), `targets: [{owner, repository?}]` (1–50, each checked with `AdminCheck`), `variable: {name, serving_value, fallback_value}?` (`HOMERUN_` names only), `limit_seconds?` (default 600, clamped to 120–86,400), `serving` |
+| Mac | `heartbeat` | `serving`. Every `heartbeat_seconds`; any frame counts as a sign of life |
+| Mac | `bye` | none. The Mac stopped on purpose; it is no longer watched |
+| Service | `welcome` | `heartbeat_seconds`, `limit_seconds`, `fallback_active: [target]`: where the watchdog set the fallback value while the Mac was away. The Mac sets its serving value there again |
+| Service | `job` | `action` (`queued`, `in_progress`, `completed`, `waiting`), `repository`, `id`, `run_id`, `labels`. Only jobs that name `homerun`, only for the Mac's targets |
+| Service | `error` | `reason`, then the socket closes |
+
+The service keeps one watch per login and `mac` (in `watches.json`, 0600). A Mac is **overdue** when
+it said it serves and has sent nothing for `limit_seconds`. A shorter outage changes nothing. Every 30
+seconds, for an overdue Mac with a `variable` and jobs naming `homerun` waiting in one of its targets,
+the watchdog:
+
+1. sets the variable to `fallback_value` at that target (not where another connected Mac serves the
+   same target), audited as `watchdog.fallback`;
+2. reroutes each waiting job whose labels are exactly the serving value (a job routed by
+   `runs-on: ${{ vars.HOMERUN_RUNNER || 'ubuntu-24.04' }}`): cancels its run and re-runs it, so
+   `runs-on` is evaluated again. Jobs that name Homerun's labels directly keep waiting for the Mac.
+   Audited as `watchdog.rerouted`. Needs the App's Actions permission to be read and write; without
+   it the job keeps waiting and the log says so.
+
+After a service restart every limit starts again, since nobody knows how long a Mac was silent while
+the service was down.
 
 ## Setup pickers
 

@@ -12,6 +12,10 @@ public struct AuditEntry: Codable, Sendable, Equatable {
         case runnerMinted = "runner.minted"
         case runnerRemoved = "runner.removed"
         case variableSet = "variable.set"
+        /// The watchdog set a silent Mac's routing variable to its fallback value.
+        case fallbackSet = "watchdog.fallback"
+        /// The watchdog cancelled and re-ran a job that waited for a silent Mac.
+        case jobRerouted = "watchdog.rerouted"
         case refused = "refused"
     }
 
