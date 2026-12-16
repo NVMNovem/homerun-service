@@ -10,17 +10,25 @@ public enum HomerunService {
 
     /// Configures `app` as the service. Call once, before the server starts.
     ///
-    /// - Parameter deviceAuthorizer: Replaces GitHub's device flow, for tests.
+    /// - Parameters:
+    ///   - deviceAuthorizer: Replaces GitHub's device flow, for tests.
+    ///   - rerouter: Replaces how the watchdog moves waiting jobs, for tests.
+    ///   - runsWatchdog: False in tests, which call ``Watchdog/tick(now:)`` themselves.
     public static func configure(
-        _ app: Application, configuration: ServiceConfiguration, deviceAuthorizer: (any DeviceAuthorizer)? = nil
+        _ app: Application, configuration: ServiceConfiguration, deviceAuthorizer: (any DeviceAuthorizer)? = nil,
+        rerouter: (any JobRerouter)? = nil, runsWatchdog: Bool = true
     ) async throws {
         try FileManager.default.createDirectory(at: configuration.dataDirectory, withIntermediateDirectories: true)
 
         app.gitHubAccess.configuration.apiBaseURL = configuration.gitHubAPIURL
         app.gitHubAccess.configuration.userAgent = "homerun-service/\(version)"
 
-        let context = ServiceContext(application: app, configuration: configuration, deviceAuthorizer: deviceAuthorizer)
+        let context = ServiceContext(application: app, configuration: configuration, deviceAuthorizer: deviceAuthorizer,
+                                     rerouter: rerouter ?? NoJobRerouter())
         app.setHomerun(context)
+        // Nobody knows how long a Mac was silent while the service was down: limits start again.
+        try await context.watches.restart()
+        if runsWatchdog { app.lifecycle.use(Watchdog.Lifecycle(watchdog: context.watchdog)) }
 
         // An App from the environment wins over one the manifest flow saved.
         if let registration = try registrationFromEnvironment() {
@@ -50,8 +58,11 @@ public enum HomerunService {
             try await registrations.current()?.webhookSecret
         }, path: ["github", "webhook"])
         let jobs = context.jobs
+        let events = context.events
+        let logger = app.logger
         app.gitHubEvents.on(.workflowJob) { event, _ in
             await jobs.apply(event)
+            do { try await events.route(event) } catch { logger.error("Could not forward a job event: \(error)") }
         }
 
         app.middleware.use(SecurityHeadersMiddleware())
@@ -64,6 +75,7 @@ public enum HomerunService {
         try app.register(collection: DeviceController(context: context))
         try app.register(collection: RunnerController(context: context))
         try app.register(collection: ScopeController(context: context))
+        try app.register(collection: EventController(context: context))
     }
 
     /// `GITHUB_APP_ID` with `GITHUB_PRIVATE_KEY_PATH` or `GITHUB_PRIVATE_KEY`, `GITHUB_CLIENT_ID`,

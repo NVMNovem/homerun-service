@@ -35,6 +35,7 @@ struct ServiceHarness {
     let github: FakeGitHub
     let directory: URL
     let device: ScriptedDeviceAuthorizer
+    let rerouter: RecordingRerouter
 
     static let webhookSecret = "whsec-test"
 
@@ -48,6 +49,7 @@ struct ServiceHarness {
         let app = try await Application.make(.testing)
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent("homerun-service-\(UUID().uuidString)")
         let device = ScriptedDeviceAuthorizer()
+        let rerouter = RecordingRerouter()
         do {
             if registered {
                 try await AppRegistrationStore(directory: directory).saveIfAbsent(AppRegistration(
@@ -78,8 +80,9 @@ struct ServiceHarness {
             )
             configuration.limits = limits
             configuration.publicApp = publicApp
-            try await HomerunService.configure(app, configuration: configuration, deviceAuthorizer: device)
-            try await body(ServiceHarness(app: app, github: github, directory: directory, device: device))
+            try await HomerunService.configure(app, configuration: configuration, deviceAuthorizer: device,
+                                               rerouter: rerouter, runsWatchdog: false)
+            try await body(ServiceHarness(app: app, github: github, directory: directory, device: device, rerouter: rerouter))
         } catch {
             try? await app.asyncShutdown()
             await github.shutdown()

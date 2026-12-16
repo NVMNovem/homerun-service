@@ -29,6 +29,11 @@ public actor JobBoard {
         return (queued[key] ?? [:]).values.sorted { $0.id < $1.id }
     }
 
+    /// Every queued job, by lowercased `owner/name`.
+    public func allQueued() -> [String: [GitHubWorkflowJob]] {
+        queued.compactMapValues { $0.isEmpty ? nil : $0.values.sorted { $0.id < $1.id } }
+    }
+
     /// The queued jobs of every repository of `owner`.
     public func jobs(ofOwner owner: String) -> [GitHubWorkflowJob] {
         let prefix = owner.lowercased() + "/"
