@@ -6,7 +6,7 @@ public protocol JobRerouter: Sendable {
     func reroute(runID: Int64, in repository: String, installationID: Int64) async throws
 }
 
-/// Until the App may write Actions, jobs that already wait stay where they are.
+/// Leaves jobs that already wait where they are.
 public struct NoJobRerouter: JobRerouter {
     public init() {}
     public func reroute(runID: Int64, in repository: String, installationID: Int64) async throws {

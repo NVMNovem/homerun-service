@@ -42,8 +42,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/NVMNovem/github-access-vapor.git",
       "state" : {
-        "revision" : "2a67afb531e40c04743e7910da4b0acf88faf1f1",
-        "version" : "1.6.0"
+        "revision" : "45b261e4dd211a638248f1bd04a8ec4573415c0c",
+        "version" : "1.7.0"
       }
     },
     {
