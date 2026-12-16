@@ -1,5 +1,5 @@
 {
-  "originHash" : "ff1a2780380bbe2d05cf601d106f724ea55ace22f214ba01b68771e2c2301915",
+  "originHash" : "9df8ecaa420b08e3c71915e4c78dcb4d958ea9dadd641641caddfebe33e4bacd",
   "pins" : [
     {
       "identity" : "async-http-client",
@@ -42,8 +42,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/NVMNovem/github-access-vapor.git",
       "state" : {
-        "revision" : "f6c382a7b8276394ef9e9679e26f41efbc445f2c",
-        "version" : "1.5.0"
+        "revision" : "2a67afb531e40c04743e7910da4b0acf88faf1f1",
+        "version" : "1.6.0"
       }
     },
     {
