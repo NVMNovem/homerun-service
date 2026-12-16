@@ -79,6 +79,7 @@ struct EventControllerTests {
             try await socket.send(EventMessage.encode(EventMessage.Hello(mac: "mini", targets: [RunnerTarget(owner: "funico-nv")])))
             try await socket.onClose.get()
             #expect(received.all.first?.contains(#""type":"error""#) == true)
+            #expect(received.all.first?.contains("not an admin") == true)
             #expect(await harness.app.homerun.events.liveKeys().isEmpty)
         }
     }

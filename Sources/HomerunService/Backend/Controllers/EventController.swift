@@ -14,8 +14,10 @@ struct EventController: RouteCollection {
     func boot(routes: any RoutesBuilder) throws {
         routes.grouped("v1")
             .grouped(SessionAuthenticator(sessions: context.sessions, limiter: context.apiLimiter))
-            .webSocket("events", maxFrameSize: .init(integerLiteral: 65_536)) { request, socket async in
-                guard let session = try? request.serviceSession else { try? await socket.close(code: .policyViolation); return }
+            // Synchronous on purpose: handlers must be in place before the first frame arrives,
+            // which an async upgrade handler does not guarantee (the Mac sends hello at once).
+            .webSocket("events", maxFrameSize: .init(integerLiteral: 65_536)) { (request: Request, socket: WebSocket) in
+                guard let session = try? request.serviceSession else { _ = socket.close(code: .policyViolation); return }
                 let link = EventLink(context: context, session: session, socket: socket, logger: request.logger)
                 socket.pingInterval = .seconds(Int64(EventHub.heartbeatSeconds))
                 socket.onText { _, text async in await link.receive(text) }
