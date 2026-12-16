@@ -24,7 +24,7 @@ public enum HomerunService {
         app.gitHubAccess.configuration.userAgent = "homerun-service/\(version)"
 
         let context = ServiceContext(application: app, configuration: configuration, deviceAuthorizer: deviceAuthorizer,
-                                     rerouter: rerouter ?? NoJobRerouter())
+                                     rerouter: rerouter ?? GitHubJobRerouter(application: app))
         app.setHomerun(context)
         // Nobody knows how long a Mac was silent while the service was down: limits start again.
         try await context.watches.restart()
