@@ -12,7 +12,7 @@ let package = Package(
     dependencies: [
         .package(url: "https://github.com/vapor/vapor.git", from: "4.115.0"),
         // 1.5.0 adds the runner endpoints and workflow_job; 1.1.0 adds the homerunRunner preset.
-        .package(url: "https://github.com/NVMNovem/github-access-vapor.git", from: "1.5.0"),
+        .package(url: "https://github.com/NVMNovem/github-access-vapor.git", from: "1.6.0"),
         .package(url: "https://github.com/NVMNovem/github-access-api.git", from: "1.1.0"),
         // The setup and privacy pages, rendered on the server.
         .package(url: "https://github.com/NVMNovem/swift-web-ui.git", from: "1.4.4"),

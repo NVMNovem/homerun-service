@@ -48,6 +48,30 @@ public enum ServiceAPI {
         public var allows_public_repositories: Bool
     }
 
+    public struct RunnerGroups: Content {
+        public var runner_groups: [RunnerGroup]
+    }
+
+    /// An account the signed-in user administers and the App is installed on.
+    public struct Account: Content, Equatable {
+        public var login: String
+        /// `Organization` or `User`.
+        public var type: String
+    }
+
+    public struct Accounts: Content {
+        public var accounts: [Account]
+    }
+
+    public struct RepositorySummary: Content, Equatable {
+        public var full_name: String
+        public var `private`: Bool
+    }
+
+    public struct Repositories: Content {
+        public var repositories: [RepositorySummary]
+    }
+
     public struct QueuedJob: Content, Equatable {
         public var id: Int64
         public var run_id: Int64
