@@ -43,6 +43,16 @@ Minting refuses (403, audited):
 Queued jobs come from `workflow_job` webhooks. For a repository no webhook has mentioned since the
 service started, GitHub is asked instead. Pushed events over a WebSocket arrive with milestone M3.6.
 
+## Setup pickers
+
+What the Mac's setup offers, limited to what the signed-in user administers.
+
+| Call | Request | Answer |
+|---|---|---|
+| Accounts | `GET /v1/accounts` | 200 `{accounts: [{login, type}]}`: accounts with the App installed that the user administers, organisations first; `type` is `Organization` or `User` |
+| Runner groups | `GET /v1/orgs/{org}/runner-groups` | 200 `{runner_groups: [{id, name, allows_public_repositories}]}` |
+| Repositories | `GET /v1/accounts/{owner}/repositories` | 200 `{repositories: [{full_name, private, default_branch}]}`: the account's repositories the App can see |
+
 ## Errors
 
 | Status | Meaning |

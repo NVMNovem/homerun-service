@@ -63,6 +63,7 @@ public enum HomerunService {
         }
         try app.register(collection: DeviceController(context: context))
         try app.register(collection: RunnerController(context: context))
+        try app.register(collection: ScopeController(context: context))
     }
 
     /// `GITHUB_APP_ID` with `GITHUB_PRIVATE_KEY_PATH` or `GITHUB_PRIVATE_KEY`, `GITHUB_CLIENT_ID`,
