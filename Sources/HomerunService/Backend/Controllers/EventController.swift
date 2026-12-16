@@ -10,8 +10,6 @@ struct EventController: RouteCollection {
     let context: ServiceContext
 
     static let maxTargets = 50
-    /// A Mac that does not say `hello` in this time is disconnected.
-    static let helloTimeout: TimeAmount = .seconds(10)
 
     func boot(routes: any RoutesBuilder) throws {
         routes.grouped("v1")
@@ -22,7 +20,8 @@ struct EventController: RouteCollection {
                 socket.pingInterval = .seconds(Int64(EventHub.heartbeatSeconds))
                 socket.onText { _, text async in await link.receive(text) }
                 socket.onClose.whenComplete { _ in Task { await link.closed() } }
-                socket.eventLoop.scheduleTask(in: Self.helloTimeout) { Task { await link.requireHello() } }
+                // A Mac that does not say `hello` within 10 seconds is disconnected.
+                socket.eventLoop.scheduleTask(in: .seconds(10)) { Task { await link.requireHello() } }
             }
     }
 

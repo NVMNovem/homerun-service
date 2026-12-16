@@ -31,10 +31,12 @@ public actor MacWatchStore {
     /// After a restart nobody knows how long a Mac was silent while the service was down: each
     /// watch starts its limit again from `now`. Watches unseen for `forgetAfter` are dropped.
     public func restart(now: Date = Date(), forgetAfter: TimeInterval = 30 * 24 * 3600) throws {
-        var all = try load()
-        all = all.filter { now.timeIntervalSince($0.value.lastSeen) < forgetAfter }
-        for key in all.keys { all[key]?.lastSeen = max(all[key]!.lastSeen, now) }
-        try persist(all)
+        let kept = try load().filter { now.timeIntervalSince($0.value.lastSeen) < forgetAfter }
+        try persist(kept.mapValues { watch in
+            var watch = watch
+            watch.lastSeen = max(watch.lastSeen, now)
+            return watch
+        })
     }
 
     private func load() throws -> [String: MacWatch] {
