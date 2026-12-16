@@ -66,6 +66,7 @@ public enum ServiceAPI {
     public struct RepositorySummary: Content, Equatable {
         public var full_name: String
         public var `private`: Bool
+        public var default_branch: String?
     }
 
     public struct Repositories: Content {

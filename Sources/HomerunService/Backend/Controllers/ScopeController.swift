@@ -60,7 +60,7 @@ struct ScopeController: RouteCollection {
         let list = try await github.repositories()
             .filter { $0.owner.lowercased() == target.owner.lowercased() }
             .sorted { $0.fullName.lowercased() < $1.fullName.lowercased() }
-        return ServiceAPI.Repositories(repositories: list.map { ServiceAPI.RepositorySummary(full_name: $0.fullName, private: $0.isPrivate) })
+        return ServiceAPI.Repositories(repositories: list.map { ServiceAPI.RepositorySummary(full_name: $0.fullName, private: $0.isPrivate, default_branch: $0.defaultBranch) })
     }
 
     func runnerGroups(request: Request) async throws -> ServiceAPI.RunnerGroups {

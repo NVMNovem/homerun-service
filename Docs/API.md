@@ -51,7 +51,7 @@ What the Mac's setup offers, limited to what the signed-in user administers.
 |---|---|---|
 | Accounts | `GET /v1/accounts` | 200 `{accounts: [{login, type}]}`: accounts with the App installed that the user administers, organisations first; `type` is `Organization` or `User` |
 | Runner groups | `GET /v1/orgs/{org}/runner-groups` | 200 `{runner_groups: [{id, name, allows_public_repositories}]}` |
-| Repositories | `GET /v1/accounts/{owner}/repositories` | 200 `{repositories: [{full_name, private}]}`: the account's repositories the App can see |
+| Repositories | `GET /v1/accounts/{owner}/repositories` | 200 `{repositories: [{full_name, private, default_branch}]}`: the account's repositories the App can see |
 
 ## Errors
 
