@@ -42,7 +42,12 @@ struct EventControllerTests {
             ws.onText { _, text in received.add(text) }
             socket.withLockedValue { $0 = ws }
         }.get()
-        return socket.withLockedValue { $0! }
+        // The connect future can succeed before the upgrade; a refused upgrade never gets here.
+        for _ in 0..<200 {
+            if let ws = socket.withLockedValue({ $0 }) { return ws }
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        throw Abort(.unauthorized, reason: "no WebSocket upgrade")
     }
 
     @Test("hello, welcome, a pushed job, and bye")
