@@ -34,7 +34,7 @@ Show `user_code` and open `verification_uri`; poll every `interval` seconds.
 
 Minting refuses (403, audited):
 
-- labels without `self-hosted` and `homerun`, or more than 20 labels;
+- labels without `self-hosted` and `homerun` (`homerun-macos` for macOS runners), or more than 20 labels;
 - a public repository, unless `allow_public_repository` is `true` (the Mac sends it only after its
   owner typed the confirmation);
 - an organisation runner group that allows public repositories (`runner_group_id` defaults to 1,
@@ -56,12 +56,12 @@ JSON text object with a `type`. The Mac must say `hello` within 10 seconds; anyt
 | Mac | `heartbeat` | `serving`. Every `heartbeat_seconds`; any frame counts as a sign of life |
 | Mac | `bye` | none. The Mac stopped on purpose; it is no longer watched |
 | Service | `welcome` | `heartbeat_seconds`, `limit_seconds`, `fallback_active: [target]`: where the watchdog set the fallback value while the Mac was away. The Mac sets its serving value there again |
-| Service | `job` | `action` (`queued`, `in_progress`, `completed`, `waiting`), `repository`, `id`, `run_id`, `labels`. Only jobs that name `homerun`, only for the Mac's targets |
+| Service | `job` | `action` (`queued`, `in_progress`, `completed`, `waiting`), `repository`, `id`, `run_id`, `labels`. Only jobs that name `homerun` or `homerun-macos`, only for the Mac's targets |
 | Service | `error` | `reason`, then the socket closes |
 
 The service keeps one watch per login and `mac` (in `watches.json`, 0600). A Mac is **overdue** when
 it said it serves and has sent nothing for `limit_seconds`. A shorter outage changes nothing. Every 30
-seconds, for an overdue Mac with a `variable` and jobs naming `homerun` waiting in one of its targets,
+seconds, for an overdue Mac with a `variable` and jobs naming `homerun` or `homerun-macos` waiting in one of its targets,
 the watchdog:
 
 1. sets the variable to `fallback_value` at that target (not where another connected Mac serves the

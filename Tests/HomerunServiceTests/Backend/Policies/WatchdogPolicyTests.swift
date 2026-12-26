@@ -11,7 +11,7 @@ struct WatchdogPolicyTests {
     let org = MacWatch.Target(target: RunnerTarget(owner: "funico-nv"), installationID: 7)
     let variable = EventMessage.Variable(name: "HOMERUN_RUNNER", serving_value: "homerun", fallback_value: "ubuntu-24.04")
     let routed = GitHubWorkflowJob(id: 1, runID: 10, labels: ["homerun"])
-    let pinned = GitHubWorkflowJob(id: 2, runID: 20, labels: ["self-hosted", "macOS", "homerun"])
+    let pinned = GitHubWorkflowJob(id: 2, runID: 20, labels: ["self-hosted", "macOS", "homerun-macos"])
     let hosted = GitHubWorkflowJob(id: 3, runID: 30, labels: ["ubuntu-24.04"])
 
     func watch(_ mac: String = "mini", variable: EventMessage.Variable?? = nil, serving: Bool = true,
@@ -39,6 +39,13 @@ struct WatchdogPolicyTests {
             .fallback(watch: "damian/mini", target: org),
             .reroute(watch: "damian/mini", target: org.target, repository: "funico-nv/app", job: routed),
         ])
+    }
+
+    @Test("a macOS job counts as waiting for Homerun")
+    func macJob() {
+        #expect(WatchdogPolicy.isForHomerun(pinned))
+        #expect(!WatchdogPolicy.isForHomerun(hosted))
+        #expect(decide([watch()], jobs: [pinned], after: 600) == [.fallback(watch: "damian/mini", target: org)])
     }
 
     @Test("no jobs waiting for Homerun: nothing, however long the silence")

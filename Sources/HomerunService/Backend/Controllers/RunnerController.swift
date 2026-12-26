@@ -8,8 +8,6 @@ struct RunnerController: RouteCollection {
 
     let context: ServiceContext
 
-    /// Labels every Homerun runner carries; a request without them is not from Homerun.
-    static let requiredLabels: Set<String> = ["self-hosted", "homerun"]
     /// Variables a Mac may set: its own, nothing else of the owner's.
     static let variablePrefix = "HOMERUN_"
 
@@ -44,8 +42,10 @@ struct RunnerController: RouteCollection {
 
         guard Self.isRunnerName(body.name) else { throw Abort(.badRequest, reason: "A runner name is 1–64 letters, digits, '-', '_' or '.'.") }
         let labels = Set(body.labels.map { $0.lowercased() })
-        guard body.labels.count <= 20, body.labels.allSatisfy(Self.isLabel), Self.requiredLabels.isSubset(of: labels) else {
-            try await refuse("Runners need the labels self-hosted and homerun, at most 20 labels in all.")
+        // Every Homerun runner carries these; a request without them is not from Homerun.
+        guard body.labels.count <= 20, body.labels.allSatisfy(Self.isLabel), labels.contains("self-hosted"),
+              !labels.isDisjoint(with: WatchdogPolicy.productLabels) else {
+            try await refuse("Runners need the labels self-hosted and homerun (or homerun-macos), at most 20 labels in all.")
         }
 
         let groupID = body.runner_group_id ?? 1
