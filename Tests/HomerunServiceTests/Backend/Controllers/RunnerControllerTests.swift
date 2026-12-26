@@ -114,6 +114,17 @@ struct RunnerControllerTests {
         }
     }
 
+    @Test("a macOS runner carries homerun-macos instead of homerun")
+    func mintsForMacOS() async throws {
+        try await ServiceHarness.run { harness in
+            let session = try await harness.session("damian")
+            let labels = ["self-hosted", "macOS", "ARM64", "homerun-macos"]
+            let response = try await harness.send(.POST, "v1/runners/jitconfig", session: session,
+                                                  json: Mint(target: RunnerTarget(owner: "funico-nv"), labels: labels))
+            #expect(response.status == .created)
+        }
+    }
+
     @Test("runners without the Homerun labels, or with odd names, are refused")
     func refusesLabelsAndNames() async throws {
         try await ServiceHarness.run { harness in

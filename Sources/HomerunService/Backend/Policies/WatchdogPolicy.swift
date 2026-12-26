@@ -58,9 +58,13 @@ public enum WatchdogPolicy {
         watch.serving && !live.contains(watch.key) && now.timeIntervalSince(watch.lastSeen) >= TimeInterval(watch.limitSeconds)
     }
 
-    /// A job a Homerun runner could take: it names the `homerun` label.
+    /// The labels Homerun runners carry: `homerun` on Linux, `homerun-macos` on macOS (so a macOS
+    /// runner is never given a job meant for Linux).
+    public static let productLabels: Set<String> = ["homerun", "homerun-macos"]
+
+    /// A job a Homerun runner could take: it names one of ``productLabels``.
     public static func isForHomerun(_ job: GitHubWorkflowJob) -> Bool {
-        job.labels.contains { $0.lowercased() == "homerun" }
+        job.labels.contains { productLabels.contains($0.lowercased()) }
     }
 
     /// The labels `runs-on: ${{ vars.X }}` gives a job: a JSON array (with `fromJSON`) or one label.
