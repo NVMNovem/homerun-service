@@ -114,11 +114,12 @@ struct RunnerControllerTests {
         }
     }
 
-    @Test("a macOS runner carries homerun-macos instead of homerun")
-    func mintsForMacOS() async throws {
+    @Test("a macOS or X64 runner carries its own label instead of homerun", arguments: [
+        ["self-hosted", "macOS", "ARM64", "homerun-macos"], ["self-hosted", "Linux", "X64", "homerun-x64", "homerun-intel"],
+    ])
+    func mintsWithOtherProductLabels(labels: [String]) async throws {
         try await ServiceHarness.run { harness in
             let session = try await harness.session("damian")
-            let labels = ["self-hosted", "macOS", "ARM64", "homerun-macos"]
             let response = try await harness.send(.POST, "v1/runners/jitconfig", session: session,
                                                   json: Mint(target: RunnerTarget(owner: "funico-nv"), labels: labels))
             #expect(response.status == .created)

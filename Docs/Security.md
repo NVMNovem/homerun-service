@@ -29,7 +29,7 @@ get a token, read code, or change anything else. Sessions expire after 30 days u
 /v1/session` signs a Mac out.
 
 Minting refuses public repositories (unless the Mac's owner confirmed one), runner groups that allow
-public repositories, and runners without the `self-hosted` and `homerun` (or `homerun-macos`) labels. Every mint and every
+public repositories, and runners without the `self-hosted` and `homerun` (or `homerun-macos`, `homerun-x64`) labels. Every mint and every
 refusal is in the audit log.
 
 ## Before an App exists

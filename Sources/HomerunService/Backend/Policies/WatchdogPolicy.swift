@@ -58,9 +58,9 @@ public enum WatchdogPolicy {
         watch.serving && !live.contains(watch.key) && now.timeIntervalSince(watch.lastSeen) >= TimeInterval(watch.limitSeconds)
     }
 
-    /// The labels Homerun runners carry: `homerun` on Linux, `homerun-macos` on macOS (so a macOS
-    /// runner is never given a job meant for Linux).
-    public static let productLabels: Set<String> = ["homerun", "homerun-macos"]
+    /// The labels Homerun runners carry: `homerun` on Linux, `homerun-macos` on macOS and
+    /// `homerun-x64` on Intel (X64) Linux, so neither is ever given a job meant for plain Linux.
+    public static let productLabels: Set<String> = ["homerun", "homerun-macos", "homerun-x64"]
 
     /// A job a Homerun runner could take: it names one of ``productLabels``.
     public static func isForHomerun(_ job: GitHubWorkflowJob) -> Bool {

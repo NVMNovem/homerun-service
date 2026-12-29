@@ -13,7 +13,7 @@ named after their primary type, tests mirroring the source tree in `HomerunServi
 - **Every `/v1` call checks the admin** of its target through `AdminCheck`; anything unclear is a refusal.
 - **Minting refuses** public repositories (unless the Mac sends `allow_public_repository`), runner
   groups that allow public repositories, and labels without `self-hosted` and `homerun`
-  (`homerun-macos` for macOS runners).
+  (`homerun-macos` for macOS runners, `homerun-x64` for X64 ones).
 - **Macs may only set `HOMERUN_` variables.**
 - **The API contract** is `Docs/API.md`, mirrored by `HomerunServiceClient` in NVMNovem/homerun.
   Change both together.
