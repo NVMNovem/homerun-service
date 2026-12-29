@@ -45,7 +45,7 @@ struct RunnerController: RouteCollection {
         // Every Homerun runner carries these; a request without them is not from Homerun.
         guard body.labels.count <= 20, body.labels.allSatisfy(Self.isLabel), labels.contains("self-hosted"),
               !labels.isDisjoint(with: WatchdogPolicy.productLabels) else {
-            try await refuse("Runners need the labels self-hosted and homerun (or homerun-macos), at most 20 labels in all.")
+            try await refuse("Runners need the labels self-hosted and homerun (or homerun-macos or homerun-x64), at most 20 labels in all.")
         }
 
         let groupID = body.runner_group_id ?? 1
